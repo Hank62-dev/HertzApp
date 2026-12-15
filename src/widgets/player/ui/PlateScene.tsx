@@ -103,7 +103,7 @@ export default function PlateScene(props: Props) {
   }, [])
   return (
     <div ref={frame} className="size-full" aria-hidden>
-      <Canvas flat linear dpr={[1, 2]} frameloop={!visible || props.paused ? 'never' : still ? 'demand' : 'always'} camera={{ position: [0, 0, 4.1], fov: 38 }} eventSource={document.body} eventPrefix="client" style={{ pointerEvents: 'none' }}>
+      <Canvas resize={{ offsetSize: true }} flat linear dpr={[1, 2]} frameloop={!visible || props.paused ? 'never' : still ? 'demand' : 'always'} camera={{ position: [0, 0, 4.1], fov: 38 }} eventSource={document.body} eventPrefix="client" style={{ pointerEvents: 'none' }}>
         <Plate trackId={props.trackId} hue={props.hue} tilt={props.tilt} onHertz={props.onHertz} />
       </Canvas>
     </div>

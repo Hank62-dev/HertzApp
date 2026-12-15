@@ -1,6 +1,5 @@
 import { cn } from 'cn'
-import { Link } from 'react-router-dom'
-import { Cover, type Track } from '@/entities/track'
+import { ArtistLink, Cover, type Track } from '@/entities/track'
 import { LikeButton, TrackMenu } from '@/features/library'
 import { Bars, currentTrack, usePlayer } from '@/features/player'
 import { formatTime } from '@/shared/lib/format'
@@ -26,10 +25,10 @@ export function TrackList({ tracks, ranked = false, onRemove }: Props) {
             <div className="min-w-0">
               {/* The whole row presses this button. */}
               <button type="button" aria-label={`${sounding ? 'Tạm dừng' : 'Phát'} ${track.title}`} onClick={() => (current ? toggle() : play(tracks, i))} className="wide block max-w-full truncate pt-1 pb-1.5 text-left text-xl transition-[font-stretch] duration-500 ease-out outline-none [font-stretch:92%] group-hover:[font-stretch:112%] after:absolute after:inset-0 after:-z-10 focus-visible:underline sm:text-3xl">{track.title}</button>
-              <Link to={`/nghe-si/${track.artist.id}`} viewTransition className="block w-fit max-w-full truncate text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{track.artist.name}</Link>
+              <ArtistLink track={track} className="block w-fit max-w-full truncate text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" />
             </div>
             <div className="flex items-center">
-              {sounding ? <Bars className="pointer-events-none mr-3 size-7" /> : <span className="mr-3 hidden tabular-nums group-hover:hidden sm:inline">{formatTime(track.duration)}</span>}
+              {sounding ? <Bars className="pointer-events-none mr-3 size-7" /> : <span className="mr-3 hidden tabular-nums group-hover:hidden sm:inline">{track.duration > 0 && formatTime(track.duration)}</span>}
               {!sounding && <IconPlay aria-hidden className="pointer-events-none mr-3 hidden size-7 sm:group-hover:block" />}
               {sounding && <IconPause aria-hidden className="pointer-events-none mr-3 hidden size-7 sm:group-hover:block" />}
               <LikeButton track={track} className="hidden sm:inline-flex" />

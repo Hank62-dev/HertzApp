@@ -4,17 +4,17 @@ import { bandsOf } from '../model/bands'
 import { readSound } from '../model/engine'
 
 const BARS = 4
-/** Four bars that follow the music. Shown only next to the track that is playing. */
+/** Four bars that follow the music, or sway when it cannot be read. Shown only next to the track that is playing. */
 export function Bars({ className }: { className?: string }) {
   const still = useReducedMotion()
   const shape = useRef<SVGSVGElement>(null)
   useEffect(() => {
     if (still) return
     let frame = 0
-    const draw = () => {
+    const draw = (time: number) => {
       const sound = readSound()
       const bands = sound && bandsOf(sound, BARS)
-      for (const [i, bar] of [...shape.current!.children].entries()) (bar as SVGRectElement).style.transform = `scaleY(${(0.15 + 0.85 * (bands?.[i] ?? 0)).toFixed(3)})`
+      for (const [i, bar] of [...shape.current!.children].entries()) (bar as SVGRectElement).style.transform = `scaleY(${(0.15 + 0.85 * (bands?.[i] ?? 0.4 + 0.3 * Math.sin(time / 260 + i * 1.4))).toFixed(3)})`
       frame = requestAnimationFrame(draw)
     }
     frame = requestAnimationFrame(draw)

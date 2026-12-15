@@ -3,7 +3,7 @@ import { cn } from 'cn'
 import { Suspense, useState } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router-dom'
 import { trendingQuery } from '@/entities/track'
-import { currentTrack, PlayerRuntime, useCoverTint, usePlayer } from '@/features/player'
+import { currentTrack, PlayerRuntime, useCoverTint, usePlayer, VideoScreen } from '@/features/player'
 import { IconExplore, IconLibrary, IconSearch } from '@/shared/ui/icons'
 import { NowPlaying, PlayerBar, type Stage } from '@/widgets/player'
 import { Wordmark } from './Wordmark'
@@ -34,7 +34,7 @@ export function Shell() {
       </main>
       <footer className="on-dark relative isolate overflow-hidden bg-ink pt-20 pb-10">
         <p aria-hidden className="wide text-center text-[17.5vw] leading-[0.72]! text-ground [font-stretch:150%]">Hertz</p>
-        <p className="bleed mt-12">Nhạc do các nghệ sĩ đăng trên <a href="https://audius.co" className="underline underline-offset-4 hover:text-sand">Audius</a>.</p>
+        <p className="bleed mt-12">Nhạc do các nghệ sĩ đăng trên <a href="https://audius.co" className="underline underline-offset-4 hover:text-sand">Audius</a>. Video từ YouTube theo <a href="https://www.youtube.com/t/terms" className="underline underline-offset-4 hover:text-sand">điều khoản của YouTube</a> và <a href="https://policies.google.com/privacy" className="underline underline-offset-4 hover:text-sand">chính sách quyền riêng tư của Google</a>. Lời bài hát từ <a href="https://lrclib.net" className="underline underline-offset-4 hover:text-sand">LRCLIB</a> và Lyrics.ovh.</p>
       </footer>
       <div className="sticky bottom-0 z-30">
         <PlayerBar onExpand={() => setOpen(true)} />
@@ -46,6 +46,7 @@ export function Shell() {
       </div>
       <NowPlaying open={open} onOpenChange={setOpen} hue={hue} />
       <PlayerRuntime />
+      <VideoScreen />
       <ScrollRestoration />
     </div>
   )

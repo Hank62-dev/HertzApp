@@ -1,9 +1,10 @@
 import { cn } from 'cn'
 import { Reorder, useDragControls } from 'motion/react'
-import { useRef } from 'react'
-import { Cover } from '@/entities/track'
+import { useRef, useState } from 'react'
+import { Cover, videoOf, type Track } from '@/entities/track'
 import { LikeButton } from '@/features/library'
-import { currentTrack, Stretch, usePlayer, type Entry } from '@/features/player'
+import { Lyrics } from '@/features/lyrics'
+import { currentTrack, Stretch, usePlayer, VideoSlot, type Entry } from '@/features/player'
 import { Button } from '@/shared/ui/button'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/shared/ui/dialog'
 import { IconClose, IconGrip } from '@/shared/ui/icons'
@@ -30,14 +31,24 @@ function Upcoming({ entry, onMove }: { entry: Entry; onMove: (by: number) => voi
   )
 }
 
-/** The picture filling the screen, with the queue beside it. */
+/** Keeps the clock to itself, so the rest of the screen does not re-render with it. */
+function LyricsInTime({ track }: { track: Track }) {
+  const { time, duration, seekTo } = usePlayer()
+  return <Lyrics track={track} time={time} duration={duration} onSeek={seekTo} />
+}
+
+/** The picture filling the screen, with the queue or the words beside it. */
 export function NowPlaying({ open, onOpenChange, hue }: { open: boolean; onOpenChange: (open: boolean) => void; hue: number }) {
   const track = usePlayer(currentTrack)
   const queue = usePlayer((s) => s.queue)
   const reorder = usePlayer((s) => s.reorderUpcoming)
   const look = useLook((s) => s.look)
   const hertz = useRef<HertzHandle>(null)
+  const [side, setSide] = useState<'queue' | 'lyrics' | null>(null)
   if (!track) return null
+  const video = videoOf(track)
+  // Few tracks on Audius have words, and most songs on YouTube do.
+  const shown = side ?? (video ? 'lyrics' : 'queue')
   const upcoming = queue.entries.slice(queue.index + 1)
   function move(index: number, by: number) {
     const to = index + by
@@ -50,11 +61,12 @@ export function NowPlaying({ open, onOpenChange, hue }: { open: boolean; onOpenC
         <DialogClose asChild><Button size="icon" aria-label="Đóng" className="fixed top-4 right-4 z-20 size-14 rounded-full"><IconClose className="size-6" /></Button></DialogClose>
         <div className="grid grid-cols-[minmax(0,1fr)] lg:h-full lg:grid-cols-[minmax(0,1fr)_27rem]">
           <div className="flex min-h-dvh flex-col lg:min-h-0">
-            <div className={cn('relative min-h-[36dvh] flex-1 overflow-hidden', look === 'sand' ? 'stage' : 'bg-ground')}>
+            <div className={cn('relative min-h-[36dvh] flex-1 overflow-hidden [container-type:size]', look === 'sand' ? 'stage' : 'bg-ground')}>
               <div className="absolute inset-0"><Visual track={track} hue={hue} tilt={0.98} onHertz={(value) => hertz.current?.show(value)} /></div>
+              {video && <VideoSlot className="absolute inset-0 m-auto aspect-video min-h-50 w-[94vw] lg:w-[min(94cqw,calc(82cqh*16/9))]" />}
             </div>
             <div className="w-full px-5 pt-4 pb-5 sm:px-8">
-              <div className="flex flex-wrap items-center justify-between gap-x-8"><LookPicker className="-mx-2 flex w-[21rem] justify-between" /><span className="hidden sm:block"><Hertz ref={hertz} /></span></div>
+              <div className="flex flex-wrap items-center justify-between gap-x-8"><LookPicker className="-mx-2 flex w-[21rem] justify-between" />{video ? <p className="max-w-[30ch] text-sm text-muted-foreground">YouTube không cho đọc âm thanh của video, nên hình chỉ thở nhẹ.</p> : <span className="hidden sm:block"><Hertz ref={hertz} /></span>}</div>
               <div className="mt-3 flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <DialogTitle className={cn('wide line-clamp-2 pb-1', track.title.length > 22 ? 'text-3xl sm:text-5xl' : 'text-5xl sm:text-7xl')}><Stretch text={track.title} /></DialogTitle>
@@ -66,13 +78,18 @@ export function NowPlaying({ open, onOpenChange, hue }: { open: boolean; onOpenC
               <div className="mt-2"><Transport large /></div>
             </div>
           </div>
-          <section aria-label="Hàng đợi" className="min-w-0 border-l-3 border-ground/40 p-5 lg:overflow-y-auto lg:pt-24">
-            <h2 className="mb-5 text-4xl text-sand">Phát tiếp theo</h2>
-            {upcoming.length === 0 ? <p className="text-muted-foreground">Hàng đợi đang trống. Ở bất kỳ danh sách nào, chọn “Thêm vào hàng đợi” để thêm bài.</p> : (
+          <section aria-label={shown === 'queue' ? 'Hàng đợi' : 'Lời bài hát'} className={cn('flex min-h-0 min-w-0 flex-col border-l-3 border-ground/40 p-5 lg:h-auto lg:pt-24', video && shown === 'lyrics' ? 'h-[calc(100dvh-max(12.5rem,53vw))]' : shown === 'lyrics' && 'h-dvh')}>
+            <div role="group" aria-label="Xem gì" className="mb-5 flex gap-5 text-sand">
+              <button type="button" aria-pressed={shown === 'queue'} onClick={() => setSide('queue')} className="squeeze h-11 text-3xl">Tiếp theo</button>
+              <button type="button" aria-pressed={shown === 'lyrics'} onClick={() => setSide('lyrics')} className="squeeze h-11 text-3xl">Lời</button>
+            </div>
+            <div className={cn('min-h-0 flex-1', shown === 'queue' && 'lg:overflow-y-auto')}>
+            {shown === 'lyrics' ? <LyricsInTime track={track} /> : upcoming.length === 0 ? <p className="text-muted-foreground">Hàng đợi đang trống. Ở bất kỳ danh sách nào, chọn “Thêm vào hàng đợi” để thêm bài.</p> : (
               <Reorder.Group axis="y" values={upcoming} onReorder={reorder} className="grid grid-cols-[minmax(0,1fr)] gap-1">
                 {upcoming.map((entry, i) => <Upcoming key={entry.key} entry={entry} onMove={(by) => move(i, by)} />)}
               </Reorder.Group>
             )}
+            </div>
           </section>
         </div>
       </DialogContent>

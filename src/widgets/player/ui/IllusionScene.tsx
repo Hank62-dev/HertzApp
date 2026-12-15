@@ -87,7 +87,7 @@ export default function IllusionScene({ paused, ...props }: IllusionProps) {
   }, [])
   return (
     <div ref={frame} className="size-full" aria-hidden>
-      <Canvas flat linear dpr={[1, 2]} frameloop={!visible || paused ? 'never' : still ? 'demand' : 'always'} style={{ pointerEvents: 'none' }}><Sheet {...props} /></Canvas>
+      <Canvas resize={{ offsetSize: true }} flat linear dpr={[1, 2]} frameloop={!visible || paused ? 'never' : still ? 'demand' : 'always'} style={{ pointerEvents: 'none' }}><Sheet {...props} /></Canvas>
     </div>
   )
 }

@@ -136,3 +136,9 @@
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::view-transition-new(root) { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
+
+/* A line of a song. The colour runs through it as it is sung, and the letters swell. */
+.lyric { font-family: var(--font-display); font-size: 1.75rem; line-height: 1.15; font-weight: 700; font-stretch: 72%; letter-spacing: -0.015em; word-spacing: 0.1em; transition: font-stretch 0.6s var(--out), font-size 0.6s var(--out); }
+.lyric[aria-current] { font-stretch: 100%; font-size: 2.1rem; }
+.lyric button span { background: linear-gradient(90deg, var(--sand) 50%, #fffaf08c 50%) calc(100% - var(--sung)) 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; box-decoration-break: slice; -webkit-box-decoration-break: slice; transition: background-position 0.28s linear; }
+@media (hover: hover) { .lyric button:hover span { background: none; color: var(--cream); } }

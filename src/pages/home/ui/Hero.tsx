@@ -1,5 +1,6 @@
 import { cn } from 'cn'
 import { useRef } from 'react'
+import { videoOf } from '@/entities/track'
 import { Stretch, usePlayer } from '@/features/player'
 import { Button } from '@/shared/ui/button'
 import { IconPlay } from '@/shared/ui/icons'
@@ -28,7 +29,7 @@ export function Hero() {
           <Button size="icon" className="size-18 rounded-full [&_svg]:size-7!" disabled={!featured} aria-label="Phát" onClick={() => featured && play([featured])}><IconPlay className="translate-x-0.5" /></Button>
           <p className="min-w-0"><span className="wide block truncate pb-1 text-2xl sm:text-3xl">{featured?.title ?? 'Đang tìm bài'}</span><span className="block truncate text-muted-foreground">{featured?.artist.name}</span></p>
         </div>}
-        <Hertz ref={hertz} />
+        {!videoOf(featured) && <Hertz ref={hertz} />}
         <div className="w-full sm:w-104"><LookPicker className="-mx-2 flex justify-between" /><p className="mt-1 min-h-12 text-sm text-muted-foreground">{LOOKS.find((l) => l.id === look)!.note}</p></div>
       </div>
     </section>
