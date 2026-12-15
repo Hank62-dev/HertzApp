@@ -1,37 +1,36 @@
 import { cn } from 'cn'
-import { Pause, Play } from 'lucide-react'
-import { Link } from 'react-router-dom'
-import { Cover, type Track } from '@/entities/track'
+import { ArtistLink, Cover, type Track } from '@/entities/track'
 import { LikeButton, TrackMenu } from '@/features/library'
-import { currentTrack, usePlayer } from '@/features/player'
+import { Bars, currentTrack, usePlayer } from '@/features/player'
 import { formatTime } from '@/shared/lib/format'
+import { IconPause, IconPlay } from '@/shared/ui/icons'
 
-interface Props { tracks: Track[]; ranked?: boolean; columns?: boolean; onRemove?: (track: Track) => void }
+interface Props { tracks: Track[]; ranked?: boolean; onRemove?: (track: Track) => void }
 
-/** Pressing a track plays the list from there. */
-export function TrackList({ tracks, ranked = false, columns = false, onRemove }: Props) {
+/** Pressing a track plays the list from there. The row under the pointer, and the one playing, print in reverse. */
+export function TrackList({ tracks, ranked = false, onRemove }: Props) {
   const currentId = usePlayer((s) => currentTrack(s)?.id)
   const playing = usePlayer((s) => s.playing)
   const { play, toggle, playNext, append } = usePlayer.getState()
   const List = ranked ? 'ol' : 'ul'
   return (
-    <List className={cn('grid', columns && 'gap-x-8 lg:grid-cols-2')}>
+    <List className="-mx-4 border-t-3 sm:mx-0">
       {tracks.map((track, i) => {
         const current = track.id === currentId
-        const Icon = current && playing ? Pause : Play
+        const sounding = current && playing
         return (
-          <li key={track.id} className={cn('group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg py-1.5 pr-1 hover:bg-sheet sm:gap-4', ranked && 'sm:grid-cols-[2.25rem_auto_minmax(0,1fr)_auto]', current && 'bg-sheet')}>
-            {ranked && <span className="wide hidden text-right text-lg font-semibold tabular-nums sm:block">{i + 1}</span>}
-            <button type="button" aria-label={`${current && playing ? 'Tạm dừng' : 'Phát'} ${track.title}`} onClick={() => (current ? toggle() : play(tracks, i))} className="relative ml-1.5 rounded-md outline-offset-2 sm:ml-0">
-              <Cover picture={track.cover} size="small" className="size-14 rounded-md" />
-              <span className={cn('absolute inset-0 grid place-items-center rounded-md bg-ink/60 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100', current && 'opacity-100')}><Icon className="size-6 fill-current" /></span>
-            </button>
+          <li key={track.id} className={cn('track group relative isolate grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b-3 px-4 py-2.5 sm:gap-6 sm:px-3', ranked && 'sm:grid-cols-[4.5rem_auto_minmax(0,1fr)_auto]', current && 'track-on')}>
+            {ranked && <span className="wide hidden text-5xl tabular-nums transition-[font-stretch] duration-500 ease-out [font-stretch:70%] group-hover:[font-stretch:140%] sm:block">{i + 1}</span>}
+            <Cover picture={track.cover} size="small" className="size-14 transition-transform duration-500 ease-out group-hover:scale-125 group-hover:-rotate-6 sm:size-16" />
             <div className="min-w-0">
-              <p className="truncate font-semibold">{track.title}</p>
-              <Link to={`/nghe-si/${track.artist.id}`} className="block w-fit max-w-full truncate rounded-sm text-sm text-muted-foreground hover:text-foreground hover:underline">{track.artist.name}</Link>
+              {/* The whole row presses this button. */}
+              <button type="button" aria-label={`${sounding ? 'Tạm dừng' : 'Phát'} ${track.title}`} onClick={() => (current ? toggle() : play(tracks, i))} className="wide block max-w-full truncate pt-1 pb-1.5 text-left text-xl transition-[font-stretch] duration-500 ease-out outline-none [font-stretch:92%] group-hover:[font-stretch:112%] after:absolute after:inset-0 after:-z-10 focus-visible:underline sm:text-3xl">{track.title}</button>
+              <ArtistLink track={track} className="block w-fit max-w-full truncate text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" />
             </div>
             <div className="flex items-center">
-              <span className="mr-2 hidden text-sm text-muted-foreground tabular-nums sm:inline">{formatTime(track.duration)}</span>
+              {sounding ? <Bars className="pointer-events-none mr-3 size-7" /> : <span className="mr-3 hidden tabular-nums group-hover:hidden sm:inline">{track.duration > 0 && formatTime(track.duration)}</span>}
+              {!sounding && <IconPlay aria-hidden className="pointer-events-none mr-3 hidden size-7 sm:group-hover:block" />}
+              {sounding && <IconPause aria-hidden className="pointer-events-none mr-3 hidden size-7 sm:group-hover:block" />}
               <LikeButton track={track} className="hidden sm:inline-flex" />
               <TrackMenu track={track} onPlayNext={playNext} onQueue={append} onRemove={onRemove && (() => onRemove(track))} />
             </div>

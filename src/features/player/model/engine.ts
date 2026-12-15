@@ -1,5 +1,6 @@
 import { streamUrl } from '@/shared/api/audius'
-import { currentEntry, usePlayer } from './store'
+import { videoOf } from '@/entities/track'
+import { currentEntry, currentTrack, usePlayer } from './store'
 
 const FFT_SIZE = 4096
 /** Enough to skip a few dead files without running through a whole queue while offline. */
@@ -21,9 +22,9 @@ function listenIn(element: HTMLAudioElement) {
 
 export interface Sound { bins: Uint8Array<ArrayBuffer>; hertzPerBin: number }
 let bins: Uint8Array<ArrayBuffer> | undefined
-/** The spectrum right now, or null while nothing has played. */
+/** The spectrum right now. Null before anything has played, and for videos, whose sound YouTube keeps to itself. */
 export function readSound(): Sound | null {
-  if (!analyser || !context) return null
+  if (!analyser || !context || videoOf(currentTrack(usePlayer.getState()))) return null
   bins ??= new Uint8Array(analyser.frequencyBinCount)
   analyser.getByteFrequencyData(bins)
   return { bins, hertzPerBin: context.sampleRate / FFT_SIZE }
@@ -48,10 +49,12 @@ export function startEngine({ onFailure }: { onFailure: (title: string) => void 
       if (error.name === 'NotAllowedError') getState().pause()
     })
   }
+  /** Videos have their own player. */
+  const audioEntry = (state: ReturnType<typeof getState>) => { const entry = currentEntry(state); return entry && !videoOf(entry.track) ? entry : null }
   const sync = (state: ReturnType<typeof getState>, before?: ReturnType<typeof getState>) => {
     element.volume = state.volume ** 2 // loudness is heard on a curve
     element.muted = state.muted
-    const entry = currentEntry(state)
+    const entry = audioEntry(state)
     const changed = (entry?.key ?? null) !== loadedKey
     if (changed) {
       loadedKey = entry?.key ?? null
@@ -66,13 +69,13 @@ export function startEngine({ onFailure }: { onFailure: (title: string) => void 
 
   const on = { signal: new AbortController() }
   const listen = (type: string, handle: () => void) => element.addEventListener(type, handle, { signal: on.signal.signal })
-  listen('timeupdate', () => setState({ time: element.currentTime }))
-  listen('durationchange', () => Number.isFinite(element.duration) && setState({ duration: element.duration }))
+  listen('timeupdate', () => audioEntry(getState()) && setState({ time: element.currentTime }))
+  listen('durationchange', () => audioEntry(getState()) && Number.isFinite(element.duration) && setState({ duration: element.duration }))
   listen('waiting', () => setState({ loading: true }))
   listen('playing', () => { failures = 0; setState({ loading: false }) })
   listen('ended', () => getState().ended())
   listen('error', () => {
-    const entry = currentEntry(getState())
+    const entry = audioEntry(getState())
     if (!entry || !element.hasAttribute('src')) return
     setState({ loading: false })
     onFailure(entry.track.title)

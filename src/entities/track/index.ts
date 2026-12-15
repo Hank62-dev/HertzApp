@@ -1,3 +1,5 @@
-export { trackSearchQuery, trendingQuery, undergroundQuery } from './api/queries'
+export { trackSearchQuery, trendingQuery, undergroundQuery, videoQuery, videoSearchQuery } from './api/queries'
 export { GENRES, tracksSchema, type Genre, type Track } from './model/track'
+export { videoOf } from './model/video'
+export { ArtistLink } from './ui/ArtistLink'
 export { Cover } from './ui/Cover'

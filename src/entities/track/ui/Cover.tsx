@@ -1,7 +1,7 @@
 import { cn } from 'cn'
-import { Music2 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { markDown, sources, type Picture, type PictureSize } from '@/shared/api/picture'
+import { IconDisc } from '@/shared/ui/icons'
 
 /** How long a server gets to send a picture that is on screen. */
 const PATIENCE_MS = 5_000
@@ -23,7 +23,7 @@ function Artwork({ urls }: { urls: string[] }) {
     return () => { clearTimeout(timer); observer.disconnect() }
   }, [left])
 
-  if (!src) return <Music2 className="size-1/3" />
+  if (!src) return <IconDisc className="size-1/3" />
   return <img ref={image} key={src} src={src} alt="" loading="lazy" decoding="async" className="size-full object-cover" onError={() => { markDown(src); setLeft(left.slice(1)) }} />
 }
 
@@ -31,7 +31,7 @@ function Artwork({ urls }: { urls: string[] }) {
 export function Cover({ picture, size = 'medium', className }: { picture: Picture | null; size?: PictureSize; className?: string }) {
   return (
     <span className={cn('grid aspect-square shrink-0 place-items-center overflow-hidden bg-ink/10 text-ink/40', className)}>
-      {picture ? <Artwork key={picture[size]} urls={sources(picture, size)} /> : <Music2 className="size-1/3" />}
+      {picture ? <Artwork key={picture[size]} urls={sources(picture, size)} /> : <IconDisc className="size-1/3" />}
     </span>
   )
 }

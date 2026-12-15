@@ -1,31 +1,36 @@
-import { Pause, Play } from 'lucide-react'
+import { cn } from 'cn'
 import { useRef } from 'react'
-import { usePlayer } from '@/features/player'
+import { videoOf } from '@/entities/track'
+import { Stretch, usePlayer } from '@/features/player'
 import { Button } from '@/shared/ui/button'
-import { Hertz, Plate, useStage, type HertzHandle } from '@/widgets/player'
+import { IconPlay } from '@/shared/ui/icons'
+import { Hertz, LookPicker, LOOKS, useLook, useStage, Visual, type HertzHandle } from '@/widgets/player'
 
 export function Hero() {
   const { featured, hue, covered } = useStage()
   const hertz = useRef<HertzHandle>(null)
-  const { playing, queue, toggle, play } = usePlayer()
+  const { queue, play } = usePlayer()
+  const look = useLook((s) => s.look)
   const chosen = queue.index >= 0
   return (
-    <section className="stage on-dark relative isolate overflow-hidden">
-      <div className="mx-auto grid max-w-7xl lg:min-h-[36rem] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
-        <div className="relative z-10 flex flex-col justify-center px-4 pt-10 sm:px-8 lg:py-16">
-          <h1 className="text-5xl leading-[1.08] font-bold sm:text-6xl">Nhìn thấy tiếng nhạc</h1>
-          <p className="mt-5 max-w-[42ch] text-lg text-muted-foreground">Rắc cát lên một tấm kim loại đang rung, cát sẽ dồn về những chỗ đứng yên. Mỗi tần số vẽ ra một hình khác nhau.</p>
-          {featured && (
-            <div className="mt-8 flex items-center gap-4">
-              <Button size="lg" className="shrink-0" onClick={() => (chosen ? toggle() : play([featured]))}>{chosen && playing ? <><Pause className="fill-current" />Tạm dừng</> : <><Play className="fill-current" />Phát</>}</Button>
-              <p className="min-w-0"><span className="block truncate font-semibold">{featured.title}</span><span className="block truncate text-muted-foreground">{featured.artist.name}</span></p>
-            </div>
-          )}
-        </div>
-        <div className="relative h-[22rem] sm:h-[28rem] lg:h-auto">
-          <div className="absolute inset-x-0 top-0 bottom-14 sm:bottom-20 lg:-left-16">{featured && <Plate track={featured} hue={hue} paused={covered} onHertz={(value) => hertz.current?.show(value)} />}</div>
-          {featured && <div className="absolute right-4 bottom-4 sm:right-8 sm:bottom-6"><Hertz ref={hertz} /></div>}
-        </div>
+    <section className={cn('relative isolate flex min-h-[calc(100svh-4rem-var(--dock))] flex-col justify-between overflow-hidden', chosen ? '[--dock:8rem] md:[--dock:7.25rem]' : '[--dock:3.75rem] md:[--dock:0rem]')}>
+      <div className="absolute inset-0 -z-10">
+        {featured && (look === 'sand'
+          ? <div className="absolute inset-x-0 top-[28%] bottom-16"><Visual track={featured} hue={hue} paused={covered} onHertz={(value) => hertz.current?.show(value)} /></div>
+          : <Visual track={featured} hue={hue} fade paused={covered} onHertz={(value) => hertz.current?.show(value)} />)}
+      </div>
+      <div className="bleed pt-4">
+        <h1 className="text-[14vw] leading-[0.94]! lg:text-[min(13.2vw,27svh)]"><Stretch text="Nhìn thấy tiếng nhạc" /></h1>
+        <p className="mt-5 max-w-[34ch] text-lg font-medium text-pretty sm:text-xl lg:absolute lg:top-10 lg:right-12 lg:mt-0 lg:max-w-[20ch]">Mỗi bài hát tự vẽ hình của nó. Bật nhạc lên, rồi đổi kiểu nhìn.</p>
+      </div>
+      <div className="on-dark relative flex flex-wrap items-center justify-between gap-x-10 gap-y-4 bg-ink p-4 sm:mx-8 sm:mb-8 sm:p-6 lg:mx-12">
+        {/* Once a track is chosen, the player bar right below says all this. */}
+        {!chosen && <div className="flex min-w-0 items-center gap-5">
+          <Button size="icon" className="size-18 rounded-full [&_svg]:size-7!" disabled={!featured} aria-label="Phát" onClick={() => featured && play([featured])}><IconPlay className="translate-x-0.5" /></Button>
+          <p className="min-w-0"><span className="wide block truncate pb-1 text-2xl sm:text-3xl">{featured?.title ?? 'Đang tìm bài'}</span><span className="block truncate text-muted-foreground">{featured?.artist.name}</span></p>
+        </div>}
+        {!videoOf(featured) && <Hertz ref={hertz} />}
+        <div className="w-full sm:w-104"><LookPicker className="-mx-2 flex justify-between" /><p className="mt-1 min-h-12 text-sm text-muted-foreground">{LOOKS.find((l) => l.id === look)!.note}</p></div>
       </div>
     </section>
   )

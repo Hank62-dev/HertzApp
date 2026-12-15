@@ -1,5 +1,7 @@
+export { LOOKS, useLook } from './model/look'
 export { useStage, type Stage } from './model/use-stage'
 export { Hertz, type HertzHandle } from './ui/Hertz'
+export { LookPicker } from './ui/LookPicker'
 export { NowPlaying } from './ui/NowPlaying'
-export { Plate } from './ui/Plate'
 export { PlayerBar } from './ui/PlayerBar'
+export { Visual } from './ui/Visual'

@@ -18,9 +18,9 @@ export function PlaylistDialog({ open, onOpenChange, title, submit, name = '', o
         <Form {...form}>
           <form noValidate className="grid gap-5" onSubmit={form.handleSubmit((values) => { onSave(values.name); onOpenChange(false); form.reset() })}>
             <FormField control={form.control} name="name" render={({ field }) => (
-              <FormItem><FormLabel>Tên</FormLabel><FormControl><Input autoComplete="off" className="h-11" {...field} /></FormControl><FormMessage /></FormItem>
+              <FormItem><FormLabel>Tên</FormLabel><FormControl><Input autoComplete="off" className="h-14 text-xl!" {...field} /></FormControl><FormMessage /></FormItem>
             )} />
-            <Button type="submit">{submit}</Button>
+            <Button type="submit" size="lg">{submit}</Button>
           </form>
         </Form>
       </DialogContent>
