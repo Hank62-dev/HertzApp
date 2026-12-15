@@ -3,48 +3,57 @@
 @import "@fontsource-variable/anybody/standard.css";
 @import "@fontsource-variable/hanken-grotesk/wght.css";
 
+@property --tint-hue { syntax: "<number>"; inherits: true; initial-value: 35; }
+@property --open { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+
 :root {
   color-scheme: light;
-  --paper: #e4e8ea;
-  --sheet: #f3f5f6;
-  --ink: #16181d;
-  /* Taken from the artwork of the current track. */
+  /* Two inks on one paper. The paper takes its hue from the artwork of the current track. */
   --tint-hue: 35;
-  --stage: oklch(0.36 0.115 var(--tint-hue));
-  --sand: oklch(0.93 0.065 var(--tint-hue));
+  transition: --tint-hue 1.2s ease;
+  --ink: #121014;
+  --cream: #fffaf0;
+  --ground: oklch(0.79 0.155 var(--tint-hue));
+  --pop: oklch(0.82 0.15 calc(var(--tint-hue) + 165));
+  --stage: oklch(0.3 0.1 var(--tint-hue));
+  --sand: oklch(0.88 0.13 var(--tint-hue));
 
-  --radius: 0.5rem;
-  --background: var(--paper);
+  --radius: 0rem;
+  --background: var(--ground);
   --foreground: var(--ink);
-  --popover: #ffffff;
-  --popover-foreground: var(--ink);
+  --popover: var(--ink);
+  --popover-foreground: var(--cream);
   --primary: var(--ink);
-  --primary-foreground: #ffffff;
-  --secondary: #d2d8dc;
+  --primary-foreground: var(--cream);
+  --secondary: #12101426;
   --secondary-foreground: var(--ink);
-  --muted: #d2d8dc;
-  --muted-foreground: #525963;
-  --accent: #d9dee1;
+  --muted: #12101433;
+  --muted-foreground: #121014c9;
+  --accent: #1210141f;
   --accent-foreground: var(--ink);
-  --destructive: #b3201f;
-  --border: #16181d24;
-  --input: #16181d80;
+  --destructive: #7d0016;
+  --border: #121014;
+  --input: #121014;
   --ring: var(--ink);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
 }
-/* Controls that sit on the stage or the player bar. */
+/* Parts printed the other way round. */
 .on-dark {
   color-scheme: dark;
-  --foreground: #ffffff;
+  --foreground: var(--cream);
   --primary: var(--sand);
   --primary-foreground: var(--ink);
+  --secondary: #ffffff26;
+  --secondary-foreground: var(--cream);
   --muted: #ffffff2e;
-  --muted-foreground: #ffffffc4;
+  --muted-foreground: #fffaf0c9;
   --accent: #ffffff24;
-  --accent-foreground: #ffffff;
-  --border: #ffffff30;
-  --input: #ffffff80;
+  --accent-foreground: var(--cream);
+  --destructive: #ffa3ad;
+  --border: #fffaf04d;
+  --input: #fffaf0b0;
   --ring: var(--sand);
-  color: #ffffff;
+  color: var(--cream);
 }
 
 @theme inline {
@@ -66,22 +75,64 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-sheet: var(--sheet);
+  --color-cream: var(--cream);
+  --color-ground: var(--ground);
+  --color-pop: var(--pop);
   --color-ink: var(--ink);
   --color-stage: var(--stage);
   --color-sand: var(--sand);
-  --radius-sm: calc(var(--radius) - 2px);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 4px);
+  --radius-sm: 0rem;
+  --radius-md: 0rem;
+  --radius-lg: 0rem;
+  --ease-out: var(--out);
 }
 @layer base {
   * { @apply border-border outline-ring/60; }
+  html { scroll-padding-top: 5rem; }
   body { @apply min-h-dvh bg-background font-sans text-foreground antialiased; }
-  h1, h2 { @apply font-display text-balance; font-stretch: 130%; letter-spacing: -0.02em; }
+  h1, h2 { @apply wide text-balance; }
   button:not(:disabled), [role="menuitem"] { cursor: pointer; }
+  ::selection { background: var(--ink); color: var(--ground); }
 }
-@utility wide { font-family: var(--font-display); font-stretch: 130%; }
-.stage { background: var(--stage); transition: background-color 0.9s ease; }
+@utility wide { font-family: var(--font-display); font-stretch: 100%; font-weight: 800; letter-spacing: -0.035em; word-spacing: 0.08em; line-height: 0.95; }
+@utility bleed { @apply px-4 sm:px-8 lg:px-12; }
+.stage { background: var(--stage); }
+
+@layer components {
+  /* A word that widens when chosen or pointed at. In a row, it takes the room from the others. */
+  .squeeze { font-family: var(--font-display); font-stretch: 62%; font-weight: 600; letter-spacing: -0.02em; word-spacing: 0.14em; white-space: nowrap; opacity: 0.8; transition: font-stretch 0.5s var(--out), font-weight 0.5s var(--out), opacity 0.3s; }
+  .squeeze:hover { font-stretch: 100%; opacity: 1; }
+  .squeeze[aria-pressed="true"], .squeeze[aria-current="page"] { font-stretch: 140%; font-weight: 900; opacity: 1; }
+
+  /* Buttons: the letters spread into the padding, so the button keeps about the same length, while stripes run underneath. */
+  .press { position: relative; isolation: isolate; overflow: hidden; font-family: var(--font-display); font-stretch: 92%; font-weight: 750; letter-spacing: -0.01em; word-spacing: 0.1em; transition: font-stretch 0.45s var(--out), scale 0.2s var(--out); }
+  .press::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(115deg, var(--stripe, #ffffff2e) 0 7px, transparent 7px 14px); background-size: 200% 100%; opacity: 0; transition: opacity 0.25s; }
+  @media (hover: hover) { .press:hover { font-stretch: 112%; } .press:hover::before { opacity: 1; animation: stripes 0.7s linear infinite; } }
+  .press:active { scale: 0.95; }
+  @keyframes stripes { to { background-position-x: 15.45px; } }
+
+  /* A record: rings that shimmer as it turns, artwork on the label. */
+  .record { position: relative; aspect-ratio: 1; border-radius: 50%; background:
+    conic-gradient(from 20deg, #ffffff00 0 8%, #ffffff30 12%, #ffffff00 17% 55%, #ffffff26 61%, #ffffff00 67%),
+    repeating-radial-gradient(circle, #121014 0 2.5px, #2b2730 3px 4px); }
+  .record-turn { animation: turn 9s linear infinite; }
+  @keyframes turn { to { rotate: 1turn; } }
+  /* Two sets of lines crossing at a small angle: waves appear that nobody drew. */
+  .beats { background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 9px); }
+  .beats::after { content: ""; position: absolute; inset: -20%; background: inherit; rotate: 4deg; animation: beats 16s ease-in-out infinite alternate; }
+  @keyframes beats { to { rotate: -4deg; translate: 3% 0; } }
+  /* A row of a list: ink rises behind it and its colours swap. */
+  .track::before { content: ""; position: absolute; inset: 0; z-index: -20; background: var(--ink); transform: scaleY(0); transform-origin: bottom; transition: transform 0.35s var(--out); }
+  .track { transition: color 0.2s; }
+  .track-on::before { transform: none; }
+  .track-on { color: var(--cream); --foreground: var(--cream); --muted-foreground: #fffaf0c9; --ring: var(--cream); }
+  @media (hover: hover) { .track:hover::before { transform: none; } .track:hover { color: var(--cream); --foreground: var(--cream); --muted-foreground: #fffaf0c9; --ring: var(--cream); } }
+}
+
+/* Going to another page: it arrives as blinds that open. */
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: blinds 0.65s cubic-bezier(0.65, 0, 0.2, 1) both; mask-image: repeating-linear-gradient(100deg, #000 0 calc(var(--open) * 0.09), #0000 calc(var(--open) * 0.09) 9%); }
+@keyframes blinds { from { --open: 0%; } to { --open: 100%; } }
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  *, ::before, ::after, ::view-transition-new(root) { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }

@@ -1,16 +1,34 @@
-import { Heart, ListMusic, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Cover } from '@/entities/track'
-import { PlaylistDialog, useLibrary, type Playlist } from '@/features/library'
+import { Cover, type Track } from '@/entities/track'
+import { PlaylistDialog, useLibrary } from '@/features/library'
+import { Stretch } from '@/features/player'
 import { counted } from '@/shared/lib/format'
 import { Button } from '@/shared/ui/button'
+import { IconHeart, IconPlus } from '@/shared/ui/icons'
 import { Page } from '@/shared/ui/page'
 
-function Covers({ tracks }: Pick<Playlist, 'tracks'>) {
-  if (tracks.length === 0) return <span className="grid aspect-square place-items-center rounded-lg bg-secondary"><ListMusic className="size-10" /></span>
-  if (tracks.length < 4) return <Cover picture={tracks[0]!.cover} className="w-full rounded-lg" />
-  return <span className="grid grid-cols-2 overflow-hidden rounded-lg">{tracks.slice(0, 4).map((t) => <Cover key={t.id} picture={t.cover} size="small" className="w-full" />)}</span>
+const FAN = [[-34, -10], [-12, -3], [12, 4], [34, 11]] as const
+/** Up to four covers in a pile. Pointing at the row spreads them like a hand of cards. */
+function Fan({ tracks }: { tracks: Track[] }) {
+  return (
+    <span aria-hidden className="relative mr-10 hidden size-24 shrink-0 sm:block lg:size-32">
+      {tracks.slice(0, FAN.length).map((t, i) => (
+        <span key={t.id} style={{ '--x': `${FAN[i]![0]}%`, '--r': `${FAN[i]![1]}deg` } as React.CSSProperties} className="absolute inset-0 transition-transform duration-500 ease-out group-hover:transform-[translateX(var(--x))_rotate(var(--r))_scale(1.12)]"><Cover picture={t.cover} size="small" className="size-full bg-ink text-cream shadow-[0_0_0_3px_var(--ink)]" /></span>
+      ))}
+    </span>
+  )
+}
+function Shelf({ to, name, note, tracks, children }: { to: string; name: string; note: string; tracks: Track[]; children?: React.ReactNode }) {
+  return (
+    <li>
+      <Link to={to} viewTransition className="track group relative isolate flex min-h-36 items-center gap-5 border-b-3 px-4 py-5 sm:px-3 lg:min-h-44">
+        {children}
+        <span className="min-w-0 flex-1"><span className="wide block truncate pb-2 text-[clamp(2rem,6.4vw,6.5rem)] transition-[font-stretch] duration-700 ease-out [font-stretch:80%] group-hover:[font-stretch:120%]">{name}</span><span className="block text-lg text-muted-foreground">{note}</span></span>
+        <Fan tracks={tracks} />
+      </Link>
+    </li>
+  )
 }
 
 export default function LibraryPage() {
@@ -19,20 +37,15 @@ export default function LibraryPage() {
   const navigate = useNavigate()
   return (
     <Page>
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-4xl font-bold sm:text-5xl">Thư viện</h1>
-        <Button onClick={() => setNaming(true)}><Plus />Playlist mới</Button>
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+        <h1 className="text-[clamp(4rem,14vw,15rem)]"><Stretch text="Thư viện" /></h1>
+        <Button size="lg" onClick={() => setNaming(true)}><IconPlus />Playlist mới</Button>
       </div>
-      <Link to="/thu-vien/da-thich" className="stage on-dark group flex items-center gap-5 rounded-lg p-6">
-        <Heart className="size-10 fill-sand text-sand" />
-        <span><span className="wide block text-2xl font-bold group-hover:underline">Bài đã thích</span><span className="text-muted-foreground">{liked.length ? counted(liked.length, 'bài') : 'Bấm trái tim ở một bài để lưu vào đây'}</span></span>
-      </Link>
-      <h2 className="mt-12 mb-6 text-2xl font-bold">Playlist của bạn</h2>
-      {playlists.length === 0 ? <p className="text-muted-foreground">Chưa có playlist nào. Tạo một cái, hoặc lưu một tuyển tập từ trang Khám phá.</p> : (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-5">
-          {playlists.map((p) => <li key={p.id}><Link to={`/thu-vien/${p.id}`} className="group block rounded-lg"><Covers tracks={p.tracks} /><span className="mt-3 block truncate font-semibold group-hover:underline">{p.name}</span><span className="text-sm text-muted-foreground">{counted(p.tracks.length, 'bài')}</span></Link></li>)}
-        </ul>
-      )}
+      <ul className="-mx-4 border-t-3 sm:mx-0">
+        <Shelf to="/thu-vien/da-thich" name="Bài đã thích" tracks={liked} note={liked.length ? counted(liked.length, 'bài') : 'Bấm trái tim ở một bài để lưu vào đây'}><IconHeart filled className="size-14 shrink-0 transition-transform duration-500 ease-out group-hover:scale-125 lg:size-20" /></Shelf>
+        {playlists.map((p) => <Shelf key={p.id} to={`/thu-vien/${p.id}`} name={p.name} tracks={p.tracks} note={counted(p.tracks.length, 'bài')} />)}
+      </ul>
+      {playlists.length === 0 && <p className="mt-10 max-w-[48ch] text-xl">Chưa có playlist nào. Tạo một cái, hoặc lưu một tuyển tập từ trang Khám phá.</p>}
       <PlaylistDialog open={naming} onOpenChange={setNaming} title="Playlist mới" submit="Tạo playlist" onSave={(name) => navigate(`/thu-vien/${createPlaylist(name)}`)} />
     </Page>
   )
