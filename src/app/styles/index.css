@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/anybody/standard.css";
+@import "@fontsource-variable/hanken-grotesk/wght.css";
+
+:root {
+  color-scheme: light;
+  --paper: #e4e8ea;
+  --sheet: #f3f5f6;
+  --ink: #16181d;
+  /* Taken from the artwork of the current track. */
+  --tint-hue: 35;
+  --stage: oklch(0.36 0.115 var(--tint-hue));
+  --sand: oklch(0.93 0.065 var(--tint-hue));
+
+  --radius: 0.5rem;
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--ink);
+  --primary-foreground: #ffffff;
+  --secondary: #d2d8dc;
+  --secondary-foreground: var(--ink);
+  --muted: #d2d8dc;
+  --muted-foreground: #525963;
+  --accent: #d9dee1;
+  --accent-foreground: var(--ink);
+  --destructive: #b3201f;
+  --border: #16181d24;
+  --input: #16181d80;
+  --ring: var(--ink);
+}
+/* Controls that sit on the stage or the player bar. */
+.on-dark {
+  color-scheme: dark;
+  --foreground: #ffffff;
+  --primary: var(--sand);
+  --primary-foreground: var(--ink);
+  --muted: #ffffff2e;
+  --muted-foreground: #ffffffc4;
+  --accent: #ffffff24;
+  --accent-foreground: #ffffff;
+  --border: #ffffff30;
+  --input: #ffffff80;
+  --ring: var(--sand);
+  color: #ffffff;
+}
+
+@theme inline {
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Anybody Variable", "Hanken Grotesk Variable", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-stage: var(--stage);
+  --color-sand: var(--sand);
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 4px);
+}
+@layer base {
+  * { @apply border-border outline-ring/60; }
+  body { @apply min-h-dvh bg-background font-sans text-foreground antialiased; }
+  h1, h2 { @apply font-display text-balance; font-stretch: 130%; letter-spacing: -0.02em; }
+  button:not(:disabled), [role="menuitem"] { cursor: pointer; }
+}
+@utility wide { font-family: var(--font-display); font-stretch: 130%; }
+.stage { background: var(--stage); transition: background-color 0.9s ease; }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
