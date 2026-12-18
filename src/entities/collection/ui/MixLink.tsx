@@ -12,7 +12,7 @@ export function MixLink({ mix }: { mix: Mix }) {
         </span>
         <Cover picture={mix.cover} className="relative w-full transition-transform duration-700 ease-out group-hover:-translate-x-[6%] group-hover:-rotate-2" />
       </span>
-      <span className="wide mt-5 line-clamp-2 pb-1 text-xl transition-[font-stretch] duration-500 ease-out group-hover:[font-stretch:118%] sm:text-2xl">{mix.title}</span>
+      <span className="wide mt-5 line-clamp-2 pb-1 text-xl transition-[font-stretch] duration-500 ease-out group-hover:[font-stretch:118%] @2xl:text-2xl">{mix.title}</span>
       <span className="mt-1 block truncate text-muted-foreground">{mix.by}</span>
     </Link>
   )

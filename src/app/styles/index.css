@@ -12,6 +12,7 @@
   --tint-hue: 35;
   transition: --tint-hue 1.2s ease;
   --ink: #121014;
+  --panel: #1e1a22;
   --cream: #fffaf0;
   --ground: oklch(0.79 0.155 var(--tint-hue));
   --pop: oklch(0.82 0.15 calc(var(--tint-hue) + 165));
@@ -76,6 +77,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-cream: var(--cream);
+  --color-panel: var(--panel);
   --color-ground: var(--ground);
   --color-pop: var(--pop);
   --color-ink: var(--ink);
@@ -90,12 +92,13 @@
   * { @apply border-border outline-ring/60; }
   html { scroll-padding-top: 5rem; }
   body { @apply min-h-dvh bg-background font-sans text-foreground antialiased; }
+  html { background: var(--ink); }
   h1, h2 { @apply wide text-balance; }
   button:not(:disabled), [role="menuitem"] { cursor: pointer; }
   ::selection { background: var(--ink); color: var(--ground); }
 }
 @utility wide { font-family: var(--font-display); font-stretch: 100%; font-weight: 800; letter-spacing: -0.035em; word-spacing: 0.08em; line-height: 0.95; }
-@utility bleed { @apply px-4 sm:px-8 lg:px-12; }
+@utility bleed { @apply px-4 @2xl:px-8 @5xl:px-12; }
 .stage { background: var(--stage); }
 
 @layer components {
@@ -142,3 +145,9 @@
 .lyric[aria-current] { font-stretch: 100%; font-size: 2.1rem; }
 .lyric button span { background: linear-gradient(90deg, var(--sand) 50%, #fffaf08c 50%) calc(100% - var(--sung)) 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; box-decoration-break: slice; -webkit-box-decoration-break: slice; transition: background-position 0.28s linear; }
 @media (hover: hover) { .lyric button:hover span { background: none; color: var(--cream); } }
+
+/* A tile whose two sets of rings cross. Pointing at it turns one of them, and the crossings race. */
+.genre { color: var(--ink); background: oklch(0.82 0.15 calc(var(--tint-hue) + var(--shift))); }
+.genre::before, .genre::after { content: ""; position: absolute; width: min(16rem, 27cqw); aspect-ratio: 1; right: -12%; top: -30%; background: repeating-radial-gradient(circle, #121014 0 2px, transparent 2px 8px); border-radius: 50%; transition: transform 0.9s var(--out); }
+.genre::after { transform: rotate(var(--tilt)) translate(14px); }
+.genre:hover::after { transform: rotate(calc(var(--tilt) + 200deg)) translate(26px); }
