@@ -45,8 +45,8 @@ export function Crate({ tracks }: { tracks: Track[] }) {
   const press = (i: number) => { if (drag.current?.moved) return; if (i !== at) go(i); else if (current) toggle(); else play(tracks, i) }
 
   return (
-    <div className="grid items-center gap-x-[6vw] gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-      <div className="touch-pan-y px-[6vw] pt-[clamp(8.5rem,19vw,17rem)] pb-4 [perspective:1100px] [perspective-origin:50%_-25%] select-none lg:pl-0"
+    <div className="grid items-center gap-x-[6cqw] gap-y-8 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <div className="touch-pan-y px-[6cqw] pt-[clamp(8.5rem,19cqw,17rem)] pb-4 [perspective:1100px] [perspective-origin:50%_-25%] select-none @3xl:pl-0"
         onPointerDown={(e) => { drag.current = { x: e.clientX, from: at, moved: false } }}
         onPointerMove={(e) => { const d = drag.current; if (!d || e.buttons === 0) return; const steps = Math.round((d.x - e.clientX) / PER_RECORD_PX); if (steps) d.moved = true; if (d.moved) go(d.from + steps) }}>
         <div className="relative mx-auto aspect-square w-full max-w-120 cursor-grab [transform-style:preserve-3d] active:cursor-grabbing [&_img]:pointer-events-none">
@@ -54,8 +54,8 @@ export function Crate({ tracks }: { tracks: Track[] }) {
         </div>
       </div>
       <div className="min-w-0" aria-live="polite">
-        <p className="wide text-[clamp(5rem,13vw,13rem)] leading-[0.8]! [font-stretch:150%]">{at + 1}</p>
-        <h3 className={cn('wide mt-5 line-clamp-3 pb-2 break-words', track.title.length > 26 ? 'text-[clamp(1.9rem,3.6vw,3.75rem)]' : 'text-[clamp(2.4rem,5.4vw,5.5rem)]')}><Stretch text={track.title} /></h3>
+        <p className="wide text-[clamp(5rem,13cqw,13rem)] leading-[0.8]! [font-stretch:150%]">{at + 1}</p>
+        <h3 className={cn('wide mt-5 line-clamp-3 pb-2 break-words', track.title.length > 26 ? 'text-[clamp(1.9rem,3.6cqw,3.75rem)]' : 'text-[clamp(2.4rem,5.4cqw,5.5rem)]')}><Stretch text={track.title} /></h3>
         <Link to={`/nghe-si/${track.artist.id}`} viewTransition className="text-xl font-semibold underline-offset-4 hover:underline">{track.artist.name}</Link>
         <div className="mt-7 flex flex-wrap items-center gap-2">
           <Button size="lg" onClick={() => (current ? toggle() : play(tracks, at))}>{current && playing ? <><IconPause />Tạm dừng</> : <><IconPlay />Phát</>}</Button>

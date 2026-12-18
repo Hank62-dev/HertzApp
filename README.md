@@ -45,7 +45,8 @@ Free tracks from Audius, videos from YouTube, and lyrics that fill as they are s
 | 🌀 **Four illusions** | Flat dots that swell into spheres, rings that look like a spiral, lines that rise into hills, and 46,000 grains of sand forming Chladni figures. |
 | 🔤 **Letters that listen** | Each letter of a title widens with its own frequency, and the seek bar is a vibrating string. |
 | 🎤 **Karaoke** | Timed lyrics from LRCLIB fill with color as they are sung. Press a line to jump to it. |
-| 📺 **YouTube** | Paste a link or search, and videos join the same queue and playlists. |
+| 📺 **YouTube** | Search finds songs on YouTube first, then on Audius. Videos join the same queue and playlists. |
+| 🧭 **Familiar layout** | Library on the left, the page in the middle, the current song with its words on the right, the player along the bottom. |
 | 💿 **Record crate** | Flip through the weekly chart as 3D sleeves by dragging. |
 | 🎨 **Color from the artwork** | The whole page takes its hue from the cover of the current track. |
 | 🎧 **Full player** | Seek, shuffle, repeat, volume, lock-screen controls and keyboard shortcuts. |
@@ -145,7 +146,7 @@ Open **http://localhost:5173**. Audius, lyrics and pasted YouTube links work wit
 2. Under **Credentials**, create an **API key** and restrict it to that API.
 3. Copy `.env.example` to `.env.local` and fill in `YOUTUBE_API_KEY`. On Vercel, add the same variable to the project.
 
-Google allows 100 searches a day for the whole app, so Hertz searches only when asked and keeps each answer for a day.
+Google allows 100 searches a day for the whole app, so Hertz waits for a pause in typing and keeps each answer for a day. Without a key, search shows Audius only, and pasted YouTube links still play.
 
 ## Scripts
 

@@ -14,7 +14,7 @@ export default function PlaylistPage() {
   const { playlists, renamePlaylist, deletePlaylist, restorePlaylist, removeFromPlaylist } = useLibrary()
   const index = playlists.findIndex((p) => p.id === id)
   const playlist = playlists[index]
-  if (!playlist) return <Page><h1 className="text-[clamp(3rem,9vw,9rem)]">Không có playlist này</h1><p className="my-7 text-xl">Có thể nó đã bị xóa, hoặc được tạo ở trình duyệt khác.</p><Button asChild><Link to="/thu-vien">Mở thư viện</Link></Button></Page>
+  if (!playlist) return <Page><h1 className="text-[clamp(3rem,9cqw,9rem)]">Không có playlist này</h1><p className="my-7 text-xl">Có thể nó đã bị xóa, hoặc được tạo ở trình duyệt khác.</p><Button asChild><Link to="/thu-vien">Mở thư viện</Link></Button></Page>
 
   function remove() {
     const kept = playlist!

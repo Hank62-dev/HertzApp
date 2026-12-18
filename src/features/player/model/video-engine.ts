@@ -5,11 +5,12 @@ import { currentEntry, usePlayer } from './store'
 const READ_TIME_EVERY_MS = 250
 
 /** Keeps one YouTube player in step with the store while the current track is a video. Returns a function that stops it. */
-export function startVideoEngine(box: HTMLElement, { onFailure }: { onFailure: (title: string) => void }): () => void {
+export function startVideoEngine(box: HTMLElement, { onFailure, onLoad }: { onFailure: (title: string) => void; onLoad: (key: string | null) => void }): () => void {
   const { getState, setState, subscribe } = usePlayer
   let player: YouTubePlayer | undefined
   let ready = false
   let loadedKey: string | null = null
+  const load = (key: string | null) => { loadedKey = key; onLoad(key) }
   let stopped = false
   const videoEntry = (state = getState()) => { const entry = currentEntry(state); return entry && videoOf(entry.track) ? entry : null }
 
@@ -39,7 +40,7 @@ export function startVideoEngine(box: HTMLElement, { onFailure }: { onFailure: (
     if (stopped || player || !entry) return
     // The player replaces the element it is given.
     const seat = box.appendChild(document.createElement('div'))
-    loadedKey = entry.key
+    load(entry.key)
     player = new Player(seat, {
       width: '100%', height: '100%', videoId: videoOf(entry.track)!,
       playerVars: { autoplay: 1, playsinline: 1, rel: 0, origin: location.origin, start: Math.floor(getState().time) },
@@ -51,10 +52,10 @@ export function startVideoEngine(box: HTMLElement, { onFailure }: { onFailure: (
     if (!player) { if (entry && state.playing) create().catch(fail); return }
     if (!ready) return
     if (!before || state.volume !== before.volume || state.muted !== before.muted) applyVolume(state)
-    if (!entry) { if (loadedKey) { loadedKey = null; player.stopVideo() } return }
+    if (!entry) { if (loadedKey) { load(null); player.stopVideo() } return }
     if (entry.key !== loadedKey) {
       if (!state.playing) return void (loadedKey && player.pauseVideo())
-      loadedKey = entry.key
+      load(entry.key)
       return player.loadVideoById({ videoId: videoOf(entry.track)!, startSeconds: state.time })
     }
     if (before && state.seek !== before.seek && state.seek) { player.seekTo(state.seek.to, true); if (state.playing) player.playVideo() }

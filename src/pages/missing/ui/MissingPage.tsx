@@ -5,7 +5,7 @@ function Notice({ title, note, children }: { title: string; note: string; childr
   return (
     <div className="bleed pt-6">
       <div aria-hidden className="beats relative h-[38svh] overflow-hidden" />
-      <h1 className="mt-10 text-[clamp(3rem,9vw,9rem)]">{title}</h1><p className="my-7 text-xl">{note}</p>{children}
+      <h1 className="mt-10 text-[clamp(3rem,9cqw,9rem)]">{title}</h1><p className="my-7 text-xl">{note}</p>{children}
     </div>
   )
 }
